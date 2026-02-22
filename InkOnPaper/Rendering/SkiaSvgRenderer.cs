@@ -1,18 +1,34 @@
-﻿namespace InkOnPaper.Rendering;
-
+﻿using SkiaSharp;
 using InkOnPaper.Model;
-using SkiaSharp;
 
-static class SkiaSvgRenderer
+namespace InkOnPaper.Rendering;
+
+public static class SkiaSvgRenderer
 {
-    public static SKImage Render(SvgGroup root, int width, int height)
+    public static void Render(SvgGroup root, SKCanvas canvas)
     {
-        using var surface = SKSurface.Create(new SKImageInfo(width, height));
-        var canvas = surface.Canvas;
-
         canvas.Clear(SKColors.Transparent);
-        root.Render(canvas);
 
-        return surface.Snapshot();
+        using var paint = new SKPaint
+        {
+            IsAntialias = true,
+            Style = SKPaintStyle.Fill
+        };
+
+        foreach (var child in root.Children)
+        {
+            switch (child)
+            {
+                case SvgRect r when r.Fill.HasValue:
+                    paint.Color = r.Fill.Value;
+                    canvas.DrawRect(r.Rect, paint);
+                    break;
+
+                case SvgPath p:
+                    paint.Color = SKColors.Black; // temp default
+                    canvas.DrawPath(p.Path, paint);
+                    break;
+            }
+        }
     }
 }

@@ -1,15 +1,20 @@
 ﻿# InkOnPaper
 
-A lightweight SVG renderer for .NET built on SkiaSharp.
+A lightweight SVG renderer for .NET Apps built on SkiaSharp.
+
+## Installation
+
+```bash
+dotnet add package InkOnPaper
+```
 
 ## Usage
 
 ```csharp
 using InkOnPaper;
 
-using var fs = File.OpenRead("icon.svg");
-var doc = SvgDocument.Load(fs);
-doc.SavePng("icon.png");
+using var svg = SvgDocument.Load(File.OpenRead("icon.svg"));
+svg.RenderToPng("icon.png", 256, 256);
 ```
 
 ## Features

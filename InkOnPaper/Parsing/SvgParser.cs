@@ -1,12 +1,18 @@
 ﻿namespace InkOnPaper.Parsing;
 
-using InkOnPaper.Model;
-using SkiaSharp;
-using System.Globalization;
+using Model;
 using System.Xml.Linq;
+using System.Globalization;
+using SkiaSharp;
 
-static class SvgParser
+public static class SvgParser
 {
+    public static SvgDocument ParseDocument(XElement svg)
+    {
+        var root = Parse(svg);
+        return new SvgDocument(root);
+    }
+
     public static SvgGroup Parse(XElement svg)
     {
         var root = new SvgGroup();
@@ -18,7 +24,6 @@ static class SvgParser
                 case "rect":
                     root.Children.Add(ParseRect(el));
                     break;
-
                 case "path":
                     root.Children.Add(ParsePath(el));
                     break;
@@ -30,76 +35,94 @@ static class SvgParser
 
     static SvgRect ParseRect(XElement el)
     {
-        var rect = new SvgRect
+        return new SvgRect
         {
             Rect = new SKRect(
                 Get(el, "x"),
                 Get(el, "y"),
                 Get(el, "x") + Get(el, "width"),
                 Get(el, "y") + Get(el, "height")
-            )
+            ),
+            Fill = ParseFill(el.Attribute("fill")?.Value)
         };
-
-        ApplyFill(el, rect);
-        return rect;
     }
-
+    
     static SvgPath ParsePath(XElement el)
     {
-        var path = new SvgPath
+        return new SvgPath
         {
-            Path = PathDataParser.Parse(el.Attribute("d")!.Value)
+            Path = PathDataParser.Parse(el.Attribute("d")!.Value),
+            Fill = ParseFill(el.Attribute("fill")?.Value)
         };
-
-        ApplyFill(el, path);
-        return path;
     }
-
-    static void ApplyFill(XElement el, SvgElement target)
+    
+    private static float Get(XElement el, string attr) =>
+        float.Parse(
+            el.Attribute(attr)?.Value ?? "0",
+            System.Globalization.CultureInfo.InvariantCulture);
+    
+    static SKColor? ParseFill(string? value)
     {
-        var fill = el.Attribute("fill")?.Value;
+        if (string.IsNullOrWhiteSpace(value) || value == "none")
+            return null;
 
-        if (string.IsNullOrWhiteSpace(fill))
-            return;
-
-        if (TryParseColor(fill, out var color))
-        {
-            target.Fill.Color = color;
-        }
-    }
-
-    static bool TryParseColor(string value, out SKColor color)
-    {
         value = value.Trim();
 
-        // Named colors (starter set)
-        switch (value.ToLowerInvariant())
+        // #RGB, #RRGGBB, #AARRGGBB
+        if (value.StartsWith("#"))
         {
-            case "black": color = SKColors.Black; return true;
-            case "white": color = SKColors.White; return true;
-            case "red":   color = SKColors.Red;   return true;
-        }
+            var hex = value[1..];
 
-        // Hex colors: #RRGGBB
-        if (value.StartsWith("#") && value.Length == 7)
-        {
-            if (uint.TryParse(value.Substring(1), NumberStyles.HexNumber,
-                              CultureInfo.InvariantCulture, out var rgb))
+            if (hex.Length == 3) // #RGB
             {
-                color = new SKColor(
-                    (byte)((rgb >> 16) & 0xFF),
-                    (byte)((rgb >> 8) & 0xFF),
-                    (byte)(rgb & 0xFF)
+                hex = string.Concat(
+                    hex[0], hex[0],
+                    hex[1], hex[1],
+                    hex[2], hex[2]
                 );
-                return true;
+            }
+
+            if (hex.Length == 6)
+                hex = "FF" + hex;
+
+            if (uint.TryParse(hex, NumberStyles.HexNumber, null, out var argb))
+            {
+                return new SKColor(
+                    (byte)((argb >> 16) & 0xFF),
+                    (byte)((argb >> 8) & 0xFF),
+                    (byte)(argb & 0xFF),
+                    (byte)((argb >> 24) & 0xFF)
+                );
             }
         }
 
-        color = default;
-        return false;
-    }
+        // rgb() / rgba()
+        if (value.StartsWith("rgb"))
+        {
+            var nums = value
+                .TrimEnd(')')
+                .Split('(')[1]
+                .Split(',');
 
-    static float Get(XElement el, string attr) =>
-        float.Parse(el.Attribute(attr)?.Value ?? "0",
-            CultureInfo.InvariantCulture);
+            byte r = byte.Parse(nums[0]);
+            byte g = byte.Parse(nums[1]);
+            byte b = byte.Parse(nums[2]);
+            byte a = nums.Length == 4
+                ? (byte)(float.Parse(nums[3], CultureInfo.InvariantCulture) * 255)
+                : (byte)255;
+
+            return new SKColor(r, g, b, a);
+        }
+
+        // named colors (minimal set for now)
+        return value.ToLowerInvariant() switch
+        {
+            "white" => SKColors.White,
+            "black" => SKColors.Black,
+            "red"   => SKColors.Red,
+            "green" => SKColors.Green,
+            "blue"  => SKColors.Blue,
+            _ => SKColors.Black
+        };
+    }
 }

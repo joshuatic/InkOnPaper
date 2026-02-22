@@ -10,3 +10,11 @@
 - Improved SVG Path Correctness
 - Minor Rendering inconsistency fixes
 - Non-Breaking API Changes
+
+## v0.2.0
+- viewBox support
+- transforms
+- stroke parsing
+- better path commands
+- docs (beta)
+- implementations (beta)

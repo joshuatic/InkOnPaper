@@ -1,40 +1,56 @@
 ﻿namespace InkOnPaper;
 
 using Model;
-using Parsing;
 using Rendering;
 using SkiaSharp;
 using System.Xml.Linq;
 
 public sealed class SvgDocument
 {
-    SvgGroup Root;
-    int Width, Height;
+    public SvgGroup Root { get; }
 
-    private SvgDocument(SvgGroup root, int w, int h)
+    public SKRect? ViewBox { get; set; }
+
+    public float Width { get; set; } = 100;
+    public float Height { get; set; } = 100;
+
+    public SvgDocument(SvgGroup root)
     {
         Root = root;
-        Width = w;
-        Height = h;
     }
 
     public static SvgDocument Load(Stream stream)
     {
-        var doc = XDocument.Load(stream);
-        var svg = doc.Root!;
-
-        int w = (int)float.Parse(svg.Attribute("width")?.Value ?? "256");
-        int h = (int)float.Parse(svg.Attribute("height")?.Value ?? "256");
-
-        var root = SvgParser.Parse(svg);
-        return new SvgDocument(root, w, h);
+        var svg = XElement.Load(stream);
+        return Parsing.SvgParser.ParseDocument(svg);
     }
 
-    public void SavePng(string path)
+    public byte[] RenderToBytes(int width, int height)
     {
-        using var image = SkiaSvgRenderer.Render(Root, Width, Height);
-        using var data = image.Encode(SKEncodedImageFormat.Png, 100);
+        using var ms = new MemoryStream();
+        RenderToPng(ms, width, height);
+        return ms.ToArray();
+    }
+
+    public void RenderToPng(string path, int width, int height)
+    {
         using var fs = File.OpenWrite(path);
-        data.SaveTo(fs);
+        RenderToPng(fs, width, height);
+    }
+
+    public void RenderToPng(Stream output, int width, int height)
+    {
+        using var surface = SKSurface.Create(
+            new SKImageInfo(width, height));
+
+        SkiaSvgRenderer.Render(
+            Root,
+            surface.Canvas
+        );
+
+        using var image = surface.Snapshot();
+        using var data = image.Encode(SKEncodedImageFormat.Png, 100);
+
+        data.SaveTo(output);
     }
 }

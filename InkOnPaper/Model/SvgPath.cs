@@ -1,16 +1,8 @@
-﻿namespace InkOnPaper.Model;
+﻿using SkiaSharp;
 
-using SkiaSharp;
+namespace InkOnPaper.Model;
 
-sealed class SvgPath : SvgElement
+public sealed class SvgPath : SvgElement
 {
-    public SKPath Path = new();
-
-    public override void Render(SKCanvas canvas)
-    {
-        canvas.Save();
-        canvas.Concat(ref Transform);
-        canvas.DrawPath(Path, Fill);
-        canvas.Restore();
-    }
+    public SKPath Path { get; init; } = new();
 }

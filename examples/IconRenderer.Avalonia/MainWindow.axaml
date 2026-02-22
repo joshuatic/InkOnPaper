@@ -1,0 +1,40 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="IconRenderer.Avalonia.Views.MainWindow"
+        Width="420"
+        Height="480"
+        Title="InkOnPaper Icon Renderer"
+        Background="#1e1e1e">
+
+  <StackPanel Margin="20" Spacing="12">
+
+    <TextBlock Text="InkOnPaper SVG Icon Preview"
+               FontSize="18"
+               Foreground="White"/>
+
+    <Slider x:Name="SizeSlider"
+            Minimum="16"
+            Maximum="512"
+            Value="128"
+            TickFrequency="16"/>
+
+    <TextBlock x:Name="SizeLabel"
+               Text="Size: 128px"
+               Foreground="Gray"/>
+
+    <Border Width="256"
+            Height="256"
+            Background="#2a2a2a"
+            BorderBrush="#444"
+            BorderThickness="1"
+            HorizontalAlignment="Center">
+
+      <Image x:Name="PreviewImage"
+             Stretch="Uniform"/>
+    </Border>
+
+    <Button Content="Export PNG"
+            HorizontalAlignment="Center"/>
+
+  </StackPanel>
+</Window>

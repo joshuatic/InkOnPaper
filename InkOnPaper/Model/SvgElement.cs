@@ -1,11 +1,9 @@
-﻿namespace InkOnPaper.Model;
+﻿using SkiaSharp;
 
-using SkiaSharp;
+namespace InkOnPaper.Model;
 
-abstract class SvgElement
+public abstract class SvgElement
 {
-    public SKMatrix Transform = SKMatrix.Identity;
-    public SKPaint Fill = new() { Color = SKColors.Black };
-
-    public abstract void Render(SKCanvas canvas);
+    // null = fill="none"
+    public SKColor? Fill { get; init; }
 }
