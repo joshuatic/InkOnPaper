@@ -1,0 +1,30 @@
+# .NET build output
+bin/
+obj/
+
+# NuGet
+/packages/
+*.nupkg
+*.snupkg
+
+# Rider
+.idea/
+*.iml
+riderModule.iml
+
+# ReSharper
+_ReSharper.Caches/
+_ReSharper*/
+*.DotSettings.user
+
+# User-specific files
+*.user
+*.suo
+*.rsuser
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
