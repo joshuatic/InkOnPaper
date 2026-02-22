@@ -13,7 +13,9 @@ static class PathDataParser
 
         while (i < tokens.Length)
         {
-            switch (tokens[i++])
+            var cmd = tokens[i++];
+
+            switch (cmd)
             {
                 case "M":
                     path.MoveTo(ParseFloat(tokens[i++]), ParseFloat(tokens[i++]));
@@ -21,6 +23,11 @@ static class PathDataParser
 
                 case "L":
                     path.LineTo(ParseFloat(tokens[i++]), ParseFloat(tokens[i++]));
+                    break;
+
+                case "Z":
+                case "z":
+                    path.Close();
                     break;
             }
         }

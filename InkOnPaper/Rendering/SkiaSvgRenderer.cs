@@ -10,7 +10,7 @@ static class SkiaSvgRenderer
         using var surface = SKSurface.Create(new SKImageInfo(width, height));
         var canvas = surface.Canvas;
 
-        canvas.Clear(SKColors.White);
+        canvas.Clear(SKColors.Transparent);
         root.Render(canvas);
 
         return surface.Snapshot();
